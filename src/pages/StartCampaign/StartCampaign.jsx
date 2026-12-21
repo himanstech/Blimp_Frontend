@@ -1705,19 +1705,6 @@ const StartCampaign = () => {
               </p>
             </div>
 
-            <RazorpayPayoutConsent
-              checked={payoutConsent}
-              onChange={(checked) => {
-                setPayoutConsent(checked);
-                if (checked && payoutConsentError) {
-                  setPayoutConsentError("");
-                }
-              }}
-              error={payoutConsentError}
-              inputRef={payoutConsentRef}
-              contextLabel="launch this campaign"
-            />
-
             <div className={styles.stepActionButtons}>
               <button
                 type="button"

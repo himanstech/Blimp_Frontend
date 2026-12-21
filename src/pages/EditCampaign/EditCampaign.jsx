@@ -1094,19 +1094,6 @@ const EditCampaign = () => {
               </div> */}
             </div>
 
-            <RazorpayPayoutConsent
-              checked={payoutConsent}
-              onChange={(checked) => {
-                setPayoutConsent(checked);
-                if (checked && payoutConsentError) {
-                  setPayoutConsentError("");
-                }
-              }}
-              error={payoutConsentError}
-              inputRef={payoutConsentRef}
-              contextLabel={isRelaunch ? "relaunch this campaign" : "update this campaign"}
-            />
-
             <div className={styles.stepActionButtons}>
               <button
                 type="button"
@@ -1267,19 +1254,6 @@ const EditCampaign = () => {
                 <strong>5MB</strong>).
               </p>
             </div>
-
-            <RazorpayPayoutConsent
-              checked={payoutConsent}
-              onChange={(checked) => {
-                setPayoutConsent(checked);
-                if (checked && payoutConsentError) {
-                  setPayoutConsentError("");
-                }
-              }}
-              error={payoutConsentError}
-              inputRef={payoutConsentRef}
-              contextLabel={isRelaunch ? "relaunch this campaign" : "update this campaign"}
-            />
 
             <div className={styles.stepActionButtons}>
               <button
