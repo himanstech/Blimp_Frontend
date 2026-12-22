@@ -93,24 +93,30 @@
 .posterHeading h3 { font-size: 1.6rem; }
 .posterHeading p { margin: 0.4rem 0 1.3rem; font-size: 1.2rem; }
 .posterHeading > span { color: #777; font-size: 1.2rem; }
-.poster { display: grid; grid-template-rows: auto minmax(7rem, 1fr) auto minmax(2.8em, auto) auto auto auto auto; align-content: stretch; gap: 0.45rem; width: 100%; aspect-ratio: 1.2 / 1; padding: 1.2rem; border-radius: 1.2rem; overflow: hidden; background: #f8f6e9; color: #17201b; box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.1); }
-.posterAlternate { background: #e8faf7; }
-.posterTopline { display: flex; justify-content: flex-start; align-items: center; min-height: 3.6rem; }
-.posterTopline img { display: block; width: 8rem; height: 3.6rem; object-fit: contain; object-position: left center; }
-.posterImageWrap { min-height: 0; overflow: hidden; border-radius: 0.8rem; background: #e3e3e3; }
+.poster { display: grid; grid-template-columns: 0.92fr 1.25fr; gap: 1.1rem; width: 100%; aspect-ratio: 1.48 / 1; padding: 1.3rem; border-radius: 1.2rem; overflow: hidden; background: #ffffff; color: #1c1f1d; box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.1); }
+.posterAlternate { background: #f8f6e9; }
+.posterLeft { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 0.2rem 0; }
+.posterTopline { display: flex; justify-content: flex-start; align-items: center; min-height: 2.6rem; }
+.posterTopline img { display: block; width: 6.2rem; height: 2.6rem; object-fit: contain; object-position: left center; }
+.posterLeft h4 { display: -webkit-box; margin: 0.4rem 0 auto; overflow: hidden; color: #1c1f1d; font-size: clamp(1.25rem, 1.35vw, 1.6rem); font-weight: 800; line-height: 1.2; line-clamp: 4; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+.posterOrganiser { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.8rem; }
+.posterOrganiser span { color: #646b67; font-size: 0.95rem; font-weight: 500; }
+.posterOrganiser strong { overflow: hidden; color: #1c1f1d; font-size: 1.05rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.posterRight { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: 1.6rem; }
+.posterImageWrap { flex: 1; min-height: 0; overflow: hidden; border-radius: 1.1rem; background: #e6ebe7; }
 .posterImageWrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.imagePlaceholder { display: grid; width: 100%; height: 100%; place-items: center; background: linear-gradient(135deg, #b6ece5, #f4d96f); color: #154f42; font-size: 1.9rem; font-weight: 800; text-align: center; }
-.posterEyebrow { margin: 0; color: #168364; font-size: 0.9rem; font-weight: 800; letter-spacing: 0.1em; }
-.poster h4 { display: -webkit-box; min-height: 2.8em; margin: 0; overflow: hidden; color: #171717; font-size: clamp(1.45rem, 1.8vw, 2rem); font-weight: 900; line-height: 1.12; line-clamp: 2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.posterProgress { display: flex; flex-direction: column; gap: 0.3rem; }
-.posterProgress > div:first-child { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 1.1rem; font-weight: 800; }
-.posterProgress > small { color: #585858; font-size: 0.95rem; }
-.posterTrack { height: 0.7rem; overflow: hidden; border-radius: 1rem; background: #d5ded7; }
-.posterTrack span { display: block; height: 100%; border-radius: inherit; background: #54b77b; }
-.posterCta { justify-self: start; padding: 0.55rem 0.9rem; border-radius: 2rem; background: #f4d95a; color: #1b261d; font-size: 0.95rem; }
-.posterUrl { overflow: hidden; color: #686868; font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
-.posterAlternate .posterCta { background: #167a5d; color: #fff; }
-.posterAlternate .posterTrack span { background: #167a5d; }
+.imagePlaceholder { display: grid; width: 100%; height: 100%; place-items: center; background: linear-gradient(135deg, #b6ece5, #f4d96f); color: #154f42; font-size: 1.5rem; font-weight: 800; text-align: center; }
+.posterHeartBadge { position: absolute; top: 0.5rem; left: -0.6rem; display: grid; place-items: center; width: 2.8rem; height: 2.6rem; border: 2px solid #ffffff; border-radius: 0.9rem; background: #fef3c7; color: #15803d; font-size: 1.45rem; font-weight: 800; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.posterStatsOverlay { position: relative; display: flex; align-items: center; margin-top: -2.4rem; padding-left: 0.3rem; }
+.posterRingWrap { position: relative; z-index: 2; display: grid; place-items: center; flex-shrink: 0; width: 5.2rem; height: 5.2rem; border: 1px solid #eef2ef; border-radius: 50%; background: #ffffff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08); }
+.posterRingWrap svg { width: 4.4rem; height: 4.4rem; transform: rotate(-90deg); }
+.posterRingTrack { fill: none; stroke: #e5e7eb; stroke-width: 5; }
+.posterRingFill { fill: none; stroke: #16a34a; stroke-width: 5; stroke-linecap: round; }
+.posterRingWrap span { position: absolute; color: #17201b; font-size: 1.05rem; font-weight: 800; }
+.posterRaisedPill { flex: 1; min-width: 0; margin-left: -1.4rem; padding: 0.7rem 1rem 0.7rem 2rem; border-radius: 999px; background: #dbf977; color: #17201b; font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.posterCta { position: absolute; right: 0.6rem; bottom: -1.5rem; z-index: 3; padding: 0.45rem 1.05rem; border: 2px solid #ffffff; border-radius: 999px; background: #f4dc6c; color: #17201b; font-size: 0.95rem; font-weight: 800; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+.posterAlternate .posterRaisedPill { background: #b8f1dc; }
+.posterAlternate .posterCta { background: #168364; color: #ffffff; }
 .posterControls { display: flex; justify-content: center; align-items: center; gap: 1.4rem; padding: 0.6rem 0 0.3rem; }
 .posterControls > button { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border: 0; border-radius: 50%; background: transparent; color: #444; font-size: 2.4rem; cursor: pointer; }
 .dots { display: flex; gap: 0.7rem; }
@@ -139,16 +145,20 @@
   .serviceIcon svg { width: 2.2rem; height: 2.2rem; }
   .qrPanel { display: none; }
   .posterColumn { padding: 1.1rem; }
-  .poster { aspect-ratio: 1.1 / 1; padding: 1rem; }
+  .poster { aspect-ratio: 1.42 / 1; padding: 1rem; gap: 0.8rem; }
   .posterImageWrap { min-height: 0; }
-  .poster h4 { font-size: clamp(1.45rem, 5vw, 2rem); }
-  .posterCta { padding: 0.55rem 0.8rem; }
+  .posterLeft h4 { font-size: clamp(1.2rem, 3.6vw, 1.6rem); }
+  .posterRingWrap { width: 4.3rem; height: 4.3rem; }
+  .posterRingWrap svg { width: 3.6rem; height: 3.6rem; }
+  .posterRingWrap span { font-size: 0.9rem; }
+  .posterRaisedPill { padding: 0.55rem 0.8rem 0.55rem 1.7rem; font-size: 0.9rem; }
+  .posterCta { padding: 0.35rem 0.8rem; font-size: 0.85rem; bottom: -1.35rem; }
   .downloadButton, .posterShareButton { min-height: 4.4rem; }
 }
 
 @media (max-width: 380px) {
   .serviceGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .poster { aspect-ratio: 1 / 1; }
+  .poster { aspect-ratio: 1.35 / 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

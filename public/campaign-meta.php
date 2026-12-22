@@ -130,6 +130,7 @@ $origin = ($isHttps ? 'https' : 'http') . '://' . $host;
 
 $fallbackTitle = 'Fundraising for causes that matter | BLIMP';
 $title = $fallbackTitle;
+$ogTitle = $fallbackTitle;
 $description = 'Discover and support meaningful fundraising campaigns with BLIMP.';
 $slugOrId = $id;
 $image = '';
@@ -140,6 +141,13 @@ if ($campaign !== null) {
     if ($resolvedTitle !== '') {
         $title = $resolvedTitle;
     }
+    $organiser = '';
+    if (isset($campaign['campaigns']['fullname'])) {
+        $organiser = plain_text_excerpt($campaign['campaigns']['fullname'], 80);
+    }
+    $ogTitle = $organiser !== ''
+        ? ('Donate to ' . $title . ', organized by ' . $organiser)
+        : ('Donate to ' . $title);
     $resolvedDesc = plain_text_excerpt(
         $campaign['description'] ?? ($campaign['campaign_details'] ?? ($campaign['rasing_funds_decription'] ?? '')),
         280
@@ -151,6 +159,7 @@ if ($campaign !== null) {
 
 $campaignUrl = $origin . '/campaign/' . rawurlencode($slugOrId);
 $titleSafe = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$ogTitleSafe = htmlspecialchars($ogTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $descSafe = htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $urlSafe = htmlspecialchars($campaignUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $imageSafe = htmlspecialchars($image, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -160,11 +169,11 @@ $metaLines = [
     '<meta name="description" content="' . $descSafe . '" />',
     '<meta property="og:type" content="website" />',
     '<meta property="og:site_name" content="BLIMP" />',
-    '<meta property="og:title" content="' . $titleSafe . '" />',
+    '<meta property="og:title" content="' . $ogTitleSafe . '" />',
     '<meta property="og:description" content="' . $descSafe . '" />',
     '<meta property="og:url" content="' . $urlSafe . '" />',
     '<meta name="twitter:card" content="' . ($imageSafe !== '' ? 'summary_large_image' : 'summary') . '" />',
-    '<meta name="twitter:title" content="' . $titleSafe . '" />',
+    '<meta name="twitter:title" content="' . $ogTitleSafe . '" />',
     '<meta name="twitter:description" content="' . $descSafe . '" />',
     '<link rel="canonical" href="' . $urlSafe . '" />',
 ];

@@ -25,21 +25,18 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
   const preparedFileRef = useRef(null);
 
   const title = campaign?.campaign_name || "Help make a difference";
+  const organiser =
+    campaign?.campaigns?.fullname || campaign?.organizer_name || "";
   const image = campaign?.banner_image;
   const symbol = campaign?.country?.symbol || "";
   const currency = campaign?.country?.currency || "";
   const raised = campaign?.raisedAmount ?? campaign?.raised_amount ?? 0;
   const goal = campaign?.targetAmount ?? campaign?.target_amount ?? 0;
-  const shareHost = (() => {
-    try {
-      return new URL(shareUrl).host;
-    } catch {
-      return "BLIMP";
-    }
-  })();
   const progress = Math.min(100, Math.max(0, Number(
     campaign?.percentageAchieved || (Number(goal) ? (Number(raised) / Number(goal)) * 100 : 0)
   )));
+  const ringCircumference = 2 * Math.PI * 22;
+  const ringOffset = ringCircumference * (1 - progress / 100);
   const formatAmount = (value) => {
     const amount = Number(String(value ?? 0).replace(/[^0-9.]/g, "")) || 0;
     return amount.toLocaleString(undefined, { maximumFractionDigits: 0 });
@@ -307,19 +304,42 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
               <button type="button" className={styles.posterShareButton} onClick={sharePosterCard} disabled={isExporting}>Share campaign</button>
             </div>
             <div className={`${styles.poster} ${activeTemplate === 1 ? styles.posterAlternate : ""}`} ref={posterRef}>
-              <div className={styles.posterTopline}><img src={blimpLogo} alt="BLIMP" /></div>
-              <div className={styles.posterImageWrap}>
-                {image ? <img src={image} alt="" crossOrigin="anonymous" /> : <div className={styles.imagePlaceholder}>A community<br />can make a difference</div>}
+              <div className={styles.posterLeft}>
+                <div className={styles.posterTopline}><img src={blimpLogo} alt="BLIMP" /></div>
+                <h4>{title}</h4>
+                <div className={styles.posterOrganiser}>
+                  <span>{organiser ? "Organized by" : "Verified Fundraiser"}</span>
+                  {organiser && <strong>{organiser}</strong>}
+                </div>
               </div>
-              <p className={styles.posterEyebrow}>HELP THIS CAMPAIGN</p>
-              <h4>{title}</h4>
-              <div className={styles.posterProgress}>
-                <div><span>{symbol}{formatAmount(raised)} raised</span><b>{Math.round(progress)}%</b></div>
-                <div className={styles.posterTrack}><span style={{ width: `${progress}%` }} /></div>
-                <small>Goal {symbol}{formatAmount(goal)}{!symbol && currency ? ` ${currency}` : ""}</small>
+              <div className={styles.posterRight}>
+                <div className={styles.posterImageWrap}>
+                  {image ? <img src={image} alt="" crossOrigin="anonymous" /> : <div className={styles.imagePlaceholder}>A community<br />can make a difference</div>}
+                </div>
+                <span className={styles.posterHeartBadge} aria-hidden="true">♡</span>
+                <div className={styles.posterStatsOverlay}>
+                  <div className={styles.posterRingWrap}>
+                    <svg viewBox="0 0 56 56" aria-hidden="true">
+                      <circle className={styles.posterRingTrack} cx="28" cy="28" r="22" />
+                      {progress > 0 && (
+                        <circle
+                          className={styles.posterRingFill}
+                          cx="28"
+                          cy="28"
+                          r="22"
+                          strokeDasharray={ringCircumference}
+                          strokeDashoffset={ringOffset}
+                        />
+                      )}
+                    </svg>
+                    <span>{Math.round(progress)}%</span>
+                  </div>
+                  <div className={styles.posterRaisedPill}>
+                    <span>{symbol}{formatAmount(raised)}{!symbol && currency ? ` ${currency}` : ""} raised</span>
+                  </div>
+                  <strong className={styles.posterCta}>Donate now</strong>
+                </div>
               </div>
-              <strong className={styles.posterCta}>LEARN MORE & SUPPORT</strong>
-              <small className={styles.posterUrl}>{shareHost} · Scan or visit the campaign</small>
             </div>
             <div className={styles.posterControls}>
               <button type="button" aria-label="Previous poster" onClick={() => setActiveTemplate((activeTemplate + 1) % 2)}>‹</button>
