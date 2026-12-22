@@ -162,8 +162,9 @@ const ContactUs = () => {
             <div>
               <h2>Share love, donate hope.</h2>
               <p>
-                Ut ac mattis senectus ac suspendisse vitae vel nulla eleifend.
-                Est eros facilisi aenean ni
+                Your generosity powers real change. Get in touch with us for
+                partnership inquiries, donation support, or ways to spread the
+                word.
               </p>
             </div>
 
@@ -179,7 +180,7 @@ const ContactUs = () => {
                 <div>
                   <EmailIcon />
                 </div>
-                <p>blimp@email.net</p>
+                <p>support@blimp.help</p>
               </div>
 
               {/* <div>

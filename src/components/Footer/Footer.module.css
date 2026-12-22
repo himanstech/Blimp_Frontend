@@ -110,7 +110,8 @@
           align-items: center;
           gap: 1.2rem;
 
-          & > button {
+          & > button,
+          & > a {
             display: flex;
             justify-content: center;
             align-items: center;
@@ -121,6 +122,7 @@
             background-color: var(--btn-hover-color, #00c1e8);
             color: var(--text-primary, #000000);
             font-size: var(--font-medium);
+            text-decoration: none;
             cursor: pointer;
             transition: transform 0.2s ease, opacity 0.2s ease;
 

@@ -334,15 +334,30 @@ const Footer = () => {
 
             <div className={styles.linkContainer}>
               <div>
-                <button type="button" aria-label="Facebook">
+                <a
+                  href="https://www.facebook.com/profile.php?id=61594322785083"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                >
                   <FacebookIcon />
-                </button>
-                <button type="button" aria-label="X (Twitter)">
+                </a>
+                <a
+                  href="https://x.com/blimphelp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X (Twitter)"
+                >
                   <TwitterXIcon />
-                </button>
-                <button type="button" aria-label="Instagram">
+                </a>
+                <a
+                  href="https://www.instagram.com/blimp.help?fqnt=Ymxtb2k0bWUwNHIy&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                >
                   <InstagramIcon />
-                </button>
+                </a>
               </div>
 
               <div
