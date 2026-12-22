@@ -145,7 +145,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
     return toBlob(posterRef.current, {
       pixelRatio: 2,
       cacheBust: true,
-      backgroundColor: activeTemplate === 0 ? "#f8f6e9" : "#f4f5f4",
+      backgroundColor: activeTemplate === 0 ? "#ffffff" : "#f8f6e9",
     });
   };
 
@@ -320,13 +320,17 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
                 <div className={styles.posterStatsOverlay}>
                   <div className={styles.posterRingWrap}>
                     <svg viewBox="0 0 56 56" aria-hidden="true">
-                      <circle className={styles.posterRingTrack} cx="28" cy="28" r="22" />
+                      <circle className={styles.posterRingTrack} cx="28" cy="28" r="22" fill="none" stroke="#e5e7eb" strokeWidth="5" />
                       {progress > 0 && (
                         <circle
                           className={styles.posterRingFill}
                           cx="28"
                           cy="28"
                           r="22"
+                          fill="none"
+                          stroke="#16a34a"
+                          strokeWidth="5"
+                          strokeLinecap="round"
                           strokeDasharray={ringCircumference}
                           strokeDashoffset={ringOffset}
                         />
