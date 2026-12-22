@@ -94,6 +94,12 @@ const resolveCardBlob = async ({ campaign, shareUrl, getBlob }) => {
   return response.blob();
 };
 
+export const resolveCardFile = async ({ campaign, shareUrl, getBlob }) => {
+  const blob = await resolveCardBlob({ campaign, shareUrl, getBlob });
+  const fileSlug = String(campaign?.slug || campaign?.id || "card").replace(/[^a-z0-9-]+/gi, "-");
+  return new File([blob], `blimp-campaign-${fileSlug}.png`, { type: "image/png" });
+};
+
 /**
  * Share the rendered campaign graphic card PNG (plus caption & link) using
  * native file sharing on mobile, with a download + clipboard fallback on desktop.
@@ -102,29 +108,39 @@ export const shareCampaignGraphic = async ({
   campaign,
   shareUrl,
   getBlob,
+  readyFile,
   notify,
   openInstagram = false,
 }) => {
   const title = campaign?.campaign_name || "BLIMP campaign";
   const message = buildShareMessage(campaign, shareUrl);
+
+  // If a pre-rendered File is ready and Web Share supports files, invoke
+  // navigator.share BEFORE any async await so iOS Safari keeps user activation.
+  if (readyFile && navigator.canShare?.({ files: [readyFile] })) {
+    copyText(message).catch(() => {});
+    try {
+      await navigator.share({ files: [readyFile], title, text: message });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+
   try { await copyText(message); } catch { /* clipboard may be blocked */ }
 
   try {
-    const blob = await resolveCardBlob({ campaign, shareUrl, getBlob });
-    const fileSlug = String(campaign?.slug || campaign?.id || "card").replace(/[^a-z0-9-]+/gi, "-");
-    const file = new File([blob], `blimp-campaign-${fileSlug}.png`, { type: "image/png" });
+    const file = readyFile || (await resolveCardFile({ campaign, shareUrl, getBlob }));
 
     if (navigator.canShare?.({ files: [file] })) {
       if (openInstagram) {
         notify("success", "Caption & link copied. Pick Instagram, then paste it or add a link sticker.");
       }
-      // Pass text (including the link) without a separate url field so iOS/WhatsApp
-      // attaches the PNG card image instead of replacing it with a web link preview.
       await navigator.share({ files: [file], title, text: message });
       return;
     }
 
-    const objectUrl = URL.createObjectURL(blob);
+    const objectUrl = URL.createObjectURL(file);
     const link = document.createElement("a");
     link.href = objectUrl;
     link.download = file.name;

@@ -150,10 +150,10 @@ if ($campaign !== null) {
 }
 
 $campaignUrl = $origin . '/campaign/' . rawurlencode($slugOrId);
-$titleSafe = htmlspecialchars($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-$descSafe = htmlspecialchars($description, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-$urlSafe = htmlspecialchars($campaignUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-$imageSafe = htmlspecialchars($image, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+$titleSafe = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$descSafe = htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$urlSafe = htmlspecialchars($campaignUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$imageSafe = htmlspecialchars($image, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 $metaLines = [
     '<title>' . $titleSafe . ' | BLIMP</title>',
@@ -181,7 +181,12 @@ if ($imageSafe !== '') {
 $html = preg_replace('#<title>.*?</title>#is', '', $html);
 $html = preg_replace('#<meta\b(?=[^>]*(?:property|name)\s*=\s*["\'](?:og:[^"\']+|twitter:[^"\']+|description)["\'])[^>]*>#i', '', $html);
 $html = preg_replace('#<link\b(?=[^>]*rel\s*=\s*["\']canonical["\'])[^>]*>#i', '', $html);
-$html = str_ireplace('</head>', "    " . implode("\n    ", $metaLines) . "\n  </head>", $html);
+$metaBlock = "\n    " . implode("\n    ", $metaLines);
+if (stripos($html, '<meta charset="UTF-8" />') !== false) {
+    $html = str_ireplace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />' . $metaBlock, $html);
+} else {
+    $html = preg_replace('#<head\b[^>]*>#i', '$0' . $metaBlock, $html, 1);
+}
 
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400');

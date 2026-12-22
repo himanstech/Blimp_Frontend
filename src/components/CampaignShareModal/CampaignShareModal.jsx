@@ -13,7 +13,7 @@ import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
 import { showSuccessModal } from "../../utils/successModal";
 import blimpLogo from "../../assets/BlimpLogo1.png";
-import { buildShareMessage, shareCampaignGraphic } from "../../utils/shareMessage";
+import { buildShareMessage, resolveCardFile, shareCampaignGraphic } from "../../utils/shareMessage";
 
 const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
   const [activeTemplate, setActiveTemplate] = useState(0);
@@ -22,6 +22,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
   const dialogRef = useRef(null);
   const posterRef = useRef(null);
   const qrPanelRef = useRef(null);
+  const preparedFileRef = useRef(null);
 
   const title = campaign?.campaign_name || "Help make a difference";
   const image = campaign?.banner_image;
@@ -110,6 +111,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
       campaign,
       shareUrl,
       getBlob: getPosterBlob,
+      readyFile: preparedFileRef.current,
       notify: notifyShare,
       openInstagram: true,
     });
@@ -184,18 +186,48 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
   };
 
   const sharePosterCard = async () => {
+    const readyFile = preparedFileRef.current;
+    if (readyFile && navigator.canShare?.({ files: [readyFile] })) {
+      await shareCampaignGraphic({
+        campaign,
+        shareUrl,
+        readyFile,
+        notify: notifyShare,
+      });
+      return;
+    }
     setIsExporting(true);
     try {
       await shareCampaignGraphic({
         campaign,
         shareUrl,
         getBlob: getPosterBlob,
+        readyFile,
         notify: notifyShare,
       });
     } finally {
       setIsExporting(false);
     }
   };
+
+  // Pre-build the Shareable Graphics PNG File when the modal opens or template switches
+  // so mobile Web Share (especially iOS Safari) can share files synchronously on tap.
+  useEffect(() => {
+    let cancelled = false;
+    preparedFileRef.current = null;
+    const timer = window.setTimeout(() => {
+      resolveCardFile({ campaign, shareUrl, getBlob: getPosterBlob })
+        .then((file) => {
+          if (!cancelled) preparedFileRef.current = file;
+        })
+        .catch(() => {});
+    }, 150);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTemplate, campaign?.id, shareUrl]);
 
   const services = [
     { id: "facebook", label: "Facebook", Icon: FaFacebookF, className: styles.facebook },
