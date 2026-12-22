@@ -205,7 +205,7 @@ const FeatureDetail = () => {
   // shared URL, so it must be the public site — never localhost.
   const isLocalHost = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(window.location.hostname);
   const publicOrigin = import.meta.env.VITE_PUBLIC_SITE_URL
-    || (isLocalHost ? "https://blimpweb.netlify.app" : window.location.origin);
+    || (isLocalHost ? "https://blimp.help" : window.location.origin);
   const campaignShareUrl = campaignSlug
     ? `${publicOrigin}/campaign/${encodeURIComponent(campaignSlug)}`
     : window.location.href;

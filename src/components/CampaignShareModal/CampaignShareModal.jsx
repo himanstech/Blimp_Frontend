@@ -13,7 +13,7 @@ import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
 import { showSuccessModal } from "../../utils/successModal";
 import blimpLogo from "../../assets/BlimpLogo1.png";
-import { buildShareMessage } from "../../utils/shareMessage";
+import { buildShareMessage, shareCampaignGraphic } from "../../utils/shareMessage";
 
 const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
   const [activeTemplate, setActiveTemplate] = useState(0);
@@ -81,20 +81,12 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
 
   const shareMessage = buildShareMessage(campaign, shareUrl);
 
-  const copyText = async (text) => {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return;
+  const notifyShare = (type, message) => {
+    if (type === "success") {
+      showSuccessModal(message);
+    } else {
+      toast[type](message, { style: toastStyle });
     }
-    const input = document.createElement("textarea");
-    input.value = text;
-    input.setAttribute("readonly", "");
-    input.style.position = "fixed";
-    input.style.opacity = "0";
-    document.body.appendChild(input);
-    input.select();
-    document.execCommand("copy");
-    input.remove();
   };
 
   const socialUrl = (platform) => {
@@ -112,38 +104,15 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
   };
 
   // Instagram has no link previews or web share URL. Share the campaign card image
-  // (same one used for link previews) and copy the caption + link for a Story link sticker.
-  const shareToInstagram = async () => {
-    const cardUrl = shareUrl.replace(/\/?(\?.*)?$/, "") + "/og-image.png";
-    try {
-      await copyText(shareMessage);
-    } catch { /* clipboard may be blocked; continue */ }
-    try {
-      const response = await fetch(cardUrl);
-      if (!response.ok) throw new Error("Card unavailable");
-      const blob = await response.blob();
-      const file = new File([blob], `blimp-campaign-${campaign?.id || "card"}.png`, { type: "image/png" });
-
-      if (navigator.canShare?.({ files: [file] })) {
-        showSuccessModal("Caption & link copied. Pick Instagram, then paste it or add a link sticker.");
-        await navigator.share({ files: [file], title, text: shareMessage });
-        return;
-      }
-
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = file.name;
-      link.click();
-      URL.revokeObjectURL(objectUrl);
-      window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-      showSuccessModal("Campaign card downloaded and caption copied. Upload it to Instagram.");
-    } catch (error) {
-      if (error?.name === "AbortError") return;
-      window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-      showSuccessModal("Caption & link copied. Paste it into Instagram to share.");
-    }
-  };
+  // directly (with backend card fallback) and copy caption + link for Story stickers.
+  const shareToInstagram = () =>
+    shareCampaignGraphic({
+      campaign,
+      shareUrl,
+      getBlob: getPosterBlob,
+      notify: notifyShare,
+      openInstagram: true,
+    });
 
   const shareTo = (platform) => {
     if (platform === "instagram") {
@@ -211,6 +180,20 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
       if (error.name !== "AbortError") {
         toast.error("Could not share the campaign link. Copy it and share it manually.", { style: toastStyle });
       }
+    }
+  };
+
+  const sharePosterCard = async () => {
+    setIsExporting(true);
+    try {
+      await shareCampaignGraphic({
+        campaign,
+        shareUrl,
+        getBlob: getPosterBlob,
+        notify: notifyShare,
+      });
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -289,7 +272,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
             </div>
             <div className={styles.posterActions}>
               <button type="button" className={styles.downloadButton} onClick={downloadPoster} disabled={isExporting}>{isExporting ? "Preparing…" : "Download"}</button>
-              <button type="button" className={styles.posterShareButton} onClick={shareCampaignLink}>Share campaign</button>
+              <button type="button" className={styles.posterShareButton} onClick={sharePosterCard} disabled={isExporting}>Share campaign</button>
             </div>
             <div className={`${styles.poster} ${activeTemplate === 1 ? styles.posterAlternate : ""}`} ref={posterRef}>
               <div className={styles.posterTopline}><img src={blimpLogo} alt="BLIMP" /></div>
