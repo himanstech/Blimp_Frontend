@@ -57,11 +57,36 @@ const EditCampaign = lazy(() => import("./pages/EditCampaign/EditCampaign"));
 const Cause = lazy(() => import("./pages/Cause/Cause"));
 const CountryCampaigns = lazy(() => import("./pages/CountryCampaigns/CountryCampaigns"));
 
+const ROUTE_TITLES = {
+  "/": "Blimp",
+  "/aboutus": "About Us | Blimp",
+  "/works": "How It Works | Blimp",
+  "/contact-us": "Contact Us | Blimp",
+  "/faq": "FAQ | Blimp",
+  "/discover": "Discover Campaigns | Blimp",
+  "/news-blog": "News | Blimp",
+  "/manage-subscription": "Manage Subscriptions | Blimp",
+  "/start-campaign": "Start a Campaign | Blimp",
+  "/edit-campaign": "Edit Campaign | Blimp",
+  "/checkout": "Donate | Blimp",
+  "/login-signup": "Sign In | Blimp",
+  "/forget-password": "Forgot Password | Blimp",
+  "/platform-fee": "Platform Fee | Blimp",
+  "/terms-and-conditions": "Terms & Conditions | Blimp",
+  "/privacy-policy": "Privacy Policy | Blimp",
+};
+
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const normalized = pathname.replace(/\/+$/, "") || "/";
+    if (ROUTE_TITLES[normalized]) {
+      document.title = ROUTE_TITLES[normalized];
+    } else if (!normalized.startsWith("/campaign/") && !normalized.startsWith("/country/") && normalized !== "/feature-detail") {
+      document.title = "Blimp";
+    }
   }, [pathname]);
 
   return null;

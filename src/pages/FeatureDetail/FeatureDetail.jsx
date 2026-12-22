@@ -323,6 +323,13 @@ const FeatureDetail = () => {
     }
   }, [featureItem?.id, featureItem?.slug, routeCampaignSlug]);
 
+  useEffect(() => {
+    const campaignTitle =
+      featureItemDetail?.data?.data?.campaign_name ||
+      featureItem?.campaign_name;
+    document.title = campaignTitle ? `${campaignTitle} | BLIMP` : "Blimp";
+  }, [featureItemDetail?.data?.data?.campaign_name, featureItem?.campaign_name]);
+
   // If the user is already on the Updates tab when data loads, mark as seen
   useEffect(() => {
     if (
