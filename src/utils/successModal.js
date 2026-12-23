@@ -46,5 +46,10 @@ export function formatPayoutSuccessMessage(message) {
   const cleaned = String(message || "")
     .replace(/\s*Final status will arrive by webhook\.?/gi, "")
     .trim();
-  return cleaned || "Payout request accepted.";
+  if (!cleaned) {
+    return "Withdrawal request submitted successfully. Your request will be processed within 24 hours.";
+  }
+  return /24 hours/i.test(cleaned)
+    ? cleaned
+    : `${cleaned} Your request will be processed within 24 hours.`;
 }

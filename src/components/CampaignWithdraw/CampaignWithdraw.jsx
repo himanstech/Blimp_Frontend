@@ -17,22 +17,30 @@ const CampaignWithdraw = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const idempotencyKeyRef = useRef(null);
 
-  const availableBalance = Number(campaign?.available_payout_balance || 0);
+  const availablePaise = Math.max(
+    0,
+    Math.round(Number(campaign?.available_payout_balance || 0) * 100),
+  );
+  const availableBalance = availablePaise / 100;
   const formattedBalance = availableBalance.toFixed(2);
   const inputId = `${inputIdPrefix}-${campaign?.id}`;
 
   const handleWithdraw = async () => {
     const amountText = String(amountInput ?? "").trim();
-    const amount = Number(amountText);
+    const amountMatch = amountText.match(/^(\d+)(?:\.(\d{1,2}))?$/);
+    const amountPaise = amountMatch
+      ? Number(amountMatch[1]) * 100 +
+        Number((amountMatch[2] || "").padEnd(2, "0"))
+      : 0;
 
-    if (!amountText || !Number.isFinite(amount) || amount < 1) {
-      toast.error("Enter a withdrawal amount of at least ₹1.00.", {
+    if (!amountMatch || amountPaise < 100) {
+      toast.error("Enter a valid withdrawal amount of at least ₹1.00 (up to 2 decimal places).", {
         style: toastStyle,
       });
       return;
     }
 
-    if (amount > availableBalance) {
+    if (amountPaise > availablePaise) {
       toast.error("Amount exceeds the available campaign balance.", {
         style: toastStyle,
       });
@@ -101,6 +109,7 @@ const CampaignWithdraw = ({
         </button>
       </div>
       <small>
+        Disclaimer: Disbursement requests will be processed within 24 hours.
         Payouts are sent to the bank account saved for this campaign.
       </small>
     </div>

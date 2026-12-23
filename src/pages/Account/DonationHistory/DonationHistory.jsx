@@ -63,14 +63,24 @@ const DonationHistory = () => {
 
   const handleWithdraw = async (campaign) => {
     const amount = String(withdrawAmounts[campaign.id] ?? "").trim();
-    const availableBalance = Number(campaign.available_payout_balance || 0);
-    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) < 1) {
-      toast.error("Enter a withdrawal amount of at least ₹1.00.", {
-        style: toastStyle,
-      });
+    const availablePaise = Math.max(
+      0,
+      Math.round(Number(campaign.available_payout_balance || 0) * 100),
+    );
+    const amountMatch = amount.match(/^(\d+)(?:\.(\d{1,2}))?$/);
+    const amountPaise = amountMatch
+      ? Number(amountMatch[1]) * 100 +
+        Number((amountMatch[2] || "").padEnd(2, "0"))
+      : 0;
+
+    if (!amountMatch || amountPaise < 100) {
+      toast.error(
+        "Enter a valid withdrawal amount of at least ₹1.00 (up to 2 decimal places).",
+        { style: toastStyle },
+      );
       return;
     }
-    if (Number(amount) > availableBalance) {
+    if (amountPaise > availablePaise) {
       toast.error("Withdrawal amount exceeds the available campaign balance.", {
         style: toastStyle,
       });
@@ -93,6 +103,7 @@ const DonationHistory = () => {
         });
       } else {
         payoutKeys.current[campaign.id] = null;
+        setWithdrawAmounts((previous) => ({ ...previous, [campaign.id]: "" }));
         showSuccessModal(formatPayoutSuccessMessage(data?.message));
         await fetchCampaignHistory();
       }
@@ -188,6 +199,17 @@ const DonationHistory = () => {
                     : "Withdraw"}
                 </button>
               </div>
+              <small
+                style={{
+                  display: "block",
+                  marginTop: "6px",
+                  color: "#64748b",
+                  fontSize: "0.85rem",
+                }}
+              >
+                Disclaimer: Your disbursement request will be processed within
+                24 hours.
+              </small>
             </div>
           </div>
         );
