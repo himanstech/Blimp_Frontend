@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import { useAuth } from "../../context/AuthContext";
 import { del } from "idb-keyval";
+import { clearSavedBankStorage } from "../../utils/bankInfo";
 
 const Sidebar = () => {
   const {
@@ -35,6 +36,7 @@ const Sidebar = () => {
     ];
 
     keysToRemove.forEach((key) => localStorage.removeItem(key));
+    clearSavedBankStorage();
     await del("bannerImage");
     await del("campaignImages");
 

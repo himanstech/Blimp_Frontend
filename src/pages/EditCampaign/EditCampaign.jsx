@@ -18,7 +18,7 @@ import {
   RazorpayPayoutConsent,
   RazorpayPayoutNotice,
 } from "../../components/BankFields/RazorpayPayoutNotice";
-import { fetchSavedBankDetails } from "../../utils/bankInfo";
+import { clearSavedBankStorage, fetchSavedBankDetails } from "../../utils/bankInfo";
 
 const EditCampaign = () => {
   const navigate = useNavigate();
@@ -31,6 +31,7 @@ const EditCampaign = () => {
   const logout_handler = async () => {
     localStorage.removeItem("userId");
     localStorage.removeItem("usersignin");
+    clearSavedBankStorage();
     setUser?.(null);
     setUserId?.(null);
     setIsAuthenticated?.(false);
@@ -240,33 +241,22 @@ const EditCampaign = () => {
   const [beneficiaryDetail, setBeneficiaryDetail] = useState(
     edit_campaign_item?.team_memeber_name
   );
-  const safeJsonParse = (key, fallback = "") => {
-    const item = localStorage.getItem(key);
-    if (!item) return fallback;
-    try {
-      return JSON.parse(item);
-    } catch (error) {
-      return item || fallback;
-    }
-  };
-
   const [bankName, setBankName] = useState(
-    edit_campaign_item?.bank_name || safeJsonParse("bankName", "")
+    edit_campaign_item?.bank_name || ""
   );
   const [bankAddress, setBankAddress] = useState(
-    edit_campaign_item?.bank_address || safeJsonParse("bankAddress", "")
+    edit_campaign_item?.bank_address || ""
   );
   const [accountHolderName, setAccountHolderName] = useState(
     edit_campaign_item?.account_holder_name ||
-      safeJsonParse("accountHolderName", "") ||
       user?.fullname ||
       ""
   );
   const [accountNumber, setAccountNumber] = useState(
-    edit_campaign_item?.account_number || safeJsonParse("accountNumber", "")
+    edit_campaign_item?.account_number || ""
   );
   const [bankIfsc, setBankIfsc] = useState(
-    edit_campaign_item?.bank_ifsc || safeJsonParse("bankIfsc", "")
+    edit_campaign_item?.bank_ifsc || ""
   );
 
   useEffect(() => {

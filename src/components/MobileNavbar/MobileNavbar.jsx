@@ -13,6 +13,7 @@ import { useGlobalContext } from "../../context/GlobalContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { del } from "idb-keyval";
+import { clearSavedBankStorage } from "../../utils/bankInfo";
 
 const MobileNavbar = () => {
   const {
@@ -116,6 +117,7 @@ const MobileNavbar = () => {
     ];
 
     keysToRemove.forEach((key) => localStorage.removeItem(key));
+    clearSavedBankStorage();
     await del("bannerImage");
     await del("campaignImages");
 

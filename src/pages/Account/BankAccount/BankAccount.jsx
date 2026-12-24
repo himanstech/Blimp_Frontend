@@ -11,9 +11,10 @@ import {
   RazorpayPayoutConsent,
   RazorpayPayoutNotice,
 } from '../../../components/BankFields/RazorpayPayoutNotice'
+import { fetchSavedBankDetails } from '../../../utils/bankInfo'
 
 const BankAccount = () => {
-  const { user, userId } = useAuth()
+  const { userId } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -32,38 +33,31 @@ const BankAccount = () => {
   useEffect(() => {
     if (!userId) return
 
+    let cancelled = false
     const fetchBankInfo = async () => {
       setLoading(true)
       try {
-        const { data } = await api.post('/bank-info', { user_id: userId })
-        const account = data?.data || user || {}
+        const saved = await fetchSavedBankDetails(userId, {}, { strictServerOnly: true })
+        if (cancelled) return
         setFormData({
-          bankName: account.bank_name || account.bankName || localStorage.getItem('bankName') || '',
-          accountHolderName:
-            account.account_holder_name ||
-            account.bank_account_name ||
-            account.accountHolderName ||
-            localStorage.getItem('accountHolderName') ||
-            '',
-          accountNumber:
-            account.account_number ||
-            account.bank_account_number ||
-            account.accountNumber ||
-            localStorage.getItem('accountNumber') ||
-            '',
-          ifsc:
-            account.bank_ifsc || account.ifsc_code || account.ifsc || localStorage.getItem('bankIfsc') || '',
-          address: account.bank_address || account.bankAddress || localStorage.getItem('bankAddress') || '',
+          bankName: saved.bankName,
+          accountHolderName: saved.accountHolderName,
+          accountNumber: saved.accountNumber,
+          ifsc: saved.bankIfsc,
+          address: saved.bankAddress,
         })
       } catch (error) {
         console.error('Error fetching bank info', error)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
 
     fetchBankInfo()
-  }, [userId, user])
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -109,11 +103,6 @@ const BankAccount = () => {
         showSuccessModal(
           `${data?.message || 'Bank details updated successfully!'} Future campaign payouts to this account will be handled via Razorpay.`
         )
-        localStorage.setItem('bankName', formData.bankName)
-        localStorage.setItem('accountHolderName', formData.accountHolderName)
-        localStorage.setItem('accountNumber', formData.accountNumber)
-        localStorage.setItem('bankIfsc', formData.ifsc)
-        localStorage.setItem('bankAddress', formData.address)
 
         setIsEditing(false)
       } else {

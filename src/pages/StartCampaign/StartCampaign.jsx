@@ -24,7 +24,11 @@ import {
   RazorpayPayoutConsent,
   RazorpayPayoutNotice,
 } from "../../components/BankFields/RazorpayPayoutNotice";
-import { fetchSavedBankDetails } from "../../utils/bankInfo";
+import {
+  clearSavedBankStorage,
+  fetchSavedBankDetails,
+  setSavedBankDraftField,
+} from "../../utils/bankInfo";
 
 const StartCampaign = () => {
   const navigate = useNavigate();
@@ -47,11 +51,20 @@ const StartCampaign = () => {
   const parseCampaignType = safeJsonParse("campaignType", "");
   const parseBeneficiaryDetail = safeJsonParse("beneficiaryDetail", "");
   const parseSelectedCampaingDescription = safeJsonParse("selectedCampaingDescription", "");
-  const parseBankName = safeJsonParse("bankName", "");
-  const parseBankAddress = safeJsonParse("bankAddress", "");
-  const parseAccountHolderName = safeJsonParse("accountHolderName", "");
-  const parseAccountNumber = safeJsonParse("accountNumber", "");
-  const parseBankIfsc = safeJsonParse("bankIfsc", "");
+  const activeDraftUserId = String(localStorage.getItem("userId") || "");
+  const draftOwnerId = String(localStorage.getItem("bankDraftUserId") || "");
+  const canUseLocalBankDraft =
+    !activeDraftUserId || draftOwnerId === activeDraftUserId;
+
+  const parseBankName = canUseLocalBankDraft ? safeJsonParse("bankName", "") : "";
+  const parseBankAddress = canUseLocalBankDraft ? safeJsonParse("bankAddress", "") : "";
+  const parseAccountHolderName = canUseLocalBankDraft
+    ? safeJsonParse("accountHolderName", "")
+    : "";
+  const parseAccountNumber = canUseLocalBankDraft
+    ? safeJsonParse("accountNumber", "")
+    : "";
+  const parseBankIfsc = canUseLocalBankDraft ? safeJsonParse("bankIfsc", "") : "";
 
   useEffect(() => {
     const fetch_banner_image = async () => {
@@ -75,18 +88,31 @@ const StartCampaign = () => {
   useEffect(() => {
     const resolvedUserId = user?.id || userId;
     if (!resolvedUserId && !user) return;
+    const owner = String(localStorage.getItem("bankDraftUserId") || "");
+    const matchesOwner = resolvedUserId && owner === String(resolvedUserId);
+    if (resolvedUserId && !matchesOwner) {
+      clearSavedBankStorage();
+    }
     let cancelled = false;
     fetchSavedBankDetails(resolvedUserId, user).then((saved) => {
       if (cancelled) return;
-      if (saved.bankName) setBankName((prev) => prev || saved.bankName);
-      if (saved.bankAddress) setBankAddress((prev) => prev || saved.bankAddress);
-      if (saved.accountHolderName) {
-        setAccountHolderName((prev) => prev || saved.accountHolderName);
+      if (matchesOwner) {
+        if (saved.bankName) setBankName((prev) => prev || saved.bankName);
+        if (saved.bankAddress) setBankAddress((prev) => prev || saved.bankAddress);
+        if (saved.accountHolderName) {
+          setAccountHolderName((prev) => prev || saved.accountHolderName);
+        }
+        if (saved.accountNumber) {
+          setAccountNumber((prev) => prev || saved.accountNumber);
+        }
+        if (saved.bankIfsc) setBankIfsc((prev) => prev || saved.bankIfsc);
+      } else {
+        setBankName(saved.bankName);
+        setBankAddress(saved.bankAddress);
+        setAccountHolderName(saved.accountHolderName);
+        setAccountNumber(saved.accountNumber);
+        setBankIfsc(saved.bankIfsc);
       }
-      if (saved.accountNumber) {
-        setAccountNumber((prev) => prev || saved.accountNumber);
-      }
-      if (saved.bankIfsc) setBankIfsc((prev) => prev || saved.bankIfsc);
     });
     return () => {
       cancelled = true;
@@ -570,6 +596,7 @@ const StartCampaign = () => {
         ];
 
         keysToRemove.forEach((key) => localStorage.removeItem(key));
+        clearSavedBankStorage();
         await del("bannerImage");
         await del("campaignImages");
         const recipientEmail =
@@ -873,6 +900,7 @@ const StartCampaign = () => {
     ];
 
     keysToRemove.forEach((key) => localStorage.removeItem(key));
+    clearSavedBankStorage();
     await del("bannerImage");
     await del("campaignImages");
 
@@ -1791,7 +1819,7 @@ const StartCampaign = () => {
                   value={bankName}
                   onChange={(val) => {
                     setBankName(val);
-                    localStorage.setItem("bankName", JSON.stringify(val));
+                    setSavedBankDraftField("bankName", val, user?.id || userId);
                   }}
                   placeholder="Select Bank Name (e.g. HDFC Bank, SBI)"
                 />
@@ -1805,7 +1833,7 @@ const StartCampaign = () => {
                   value={bankAddress}
                   onChange={(e) => {
                     setBankAddress(e.target.value);
-                    localStorage.setItem("bankAddress", JSON.stringify(e.target.value));
+                    setSavedBankDraftField("bankAddress", e.target.value, user?.id || userId);
                   }}
                 />
               </div>
@@ -1818,7 +1846,7 @@ const StartCampaign = () => {
                   value={accountHolderName}
                   onChange={(e) => {
                     setAccountHolderName(e.target.value);
-                    localStorage.setItem("accountHolderName", JSON.stringify(e.target.value));
+                    setSavedBankDraftField("accountHolderName", e.target.value, user?.id || userId);
                   }}
                 />
               </div>
@@ -1832,7 +1860,7 @@ const StartCampaign = () => {
                   onChange={(e) => {
                     const val = e.target.value.replace(/[^0-9]/g, "");
                     setAccountNumber(val);
-                    localStorage.setItem("accountNumber", JSON.stringify(val));
+                    setSavedBankDraftField("accountNumber", val, user?.id || userId);
                   }}
                 />
                 <small style={{ color: "#64748b", fontSize: "1.2rem" }}>
@@ -1847,16 +1875,16 @@ const StartCampaign = () => {
                   value={bankIfsc}
                   onChange={(val) => {
                     setBankIfsc(val);
-                    localStorage.setItem("bankIfsc", JSON.stringify(val));
+                    setSavedBankDraftField("bankIfsc", val, user?.id || userId);
                   }}
                   onIfscResolved={(details) => {
                     if (details.bank) {
                       setBankName(details.bank);
-                      localStorage.setItem("bankName", JSON.stringify(details.bank));
+                      setSavedBankDraftField("bankName", details.bank, user?.id || userId);
                     }
                     if (details.formattedAddress) {
                       setBankAddress(details.formattedAddress);
-                      localStorage.setItem("bankAddress", JSON.stringify(details.formattedAddress));
+                      setSavedBankDraftField("bankAddress", details.formattedAddress, user?.id || userId);
                     }
                   }}
                   placeholder="e.g. HDFC0001234 / CHASUS33"

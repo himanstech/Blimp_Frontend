@@ -10,6 +10,7 @@ import { ClipLoader } from "react-spinners";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { EyeIcon, EyeOffIcon } from "../../icons";
+import { clearSavedBankStorage } from "../../utils/bankInfo";
 
 const LoginSignup = () => {
   const navigate = useNavigate();
@@ -222,6 +223,10 @@ const LoginSignup = () => {
       const { data } = await api.post("/login", signindata);
 
       if (data.code === 200) {
+        const nextUserId = String(data?.data?.userData?.id || "");
+        if (localStorage.getItem("bankDraftUserId") !== nextUserId) {
+          clearSavedBankStorage();
+        }
         showSuccessModal("You’ve signed in successfully!");
 
         localStorage.setItem("usersignin", "true");
