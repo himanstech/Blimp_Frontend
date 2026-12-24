@@ -24,6 +24,7 @@ import {
   RazorpayPayoutConsent,
   RazorpayPayoutNotice,
 } from "../../components/BankFields/RazorpayPayoutNotice";
+import { fetchSavedBankDetails } from "../../utils/bankInfo";
 
 const StartCampaign = () => {
   const navigate = useNavigate();
@@ -70,6 +71,27 @@ const StartCampaign = () => {
     fetch_banner_image();
     fetch_campaign_images();
   }, []);
+
+  useEffect(() => {
+    const resolvedUserId = user?.id || userId;
+    if (!resolvedUserId && !user) return;
+    let cancelled = false;
+    fetchSavedBankDetails(resolvedUserId, user).then((saved) => {
+      if (cancelled) return;
+      if (saved.bankName) setBankName((prev) => prev || saved.bankName);
+      if (saved.bankAddress) setBankAddress((prev) => prev || saved.bankAddress);
+      if (saved.accountHolderName) {
+        setAccountHolderName((prev) => prev || saved.accountHolderName);
+      }
+      if (saved.accountNumber) {
+        setAccountNumber((prev) => prev || saved.accountNumber);
+      }
+      if (saved.bankIfsc) setBankIfsc((prev) => prev || saved.bankIfsc);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, userId]);
 
   const [stepper, setStepper] = useState([
     {

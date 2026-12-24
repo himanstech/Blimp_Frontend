@@ -18,6 +18,7 @@ import {
   RazorpayPayoutConsent,
   RazorpayPayoutNotice,
 } from "../../components/BankFields/RazorpayPayoutNotice";
+import { fetchSavedBankDetails } from "../../utils/bankInfo";
 
 const EditCampaign = () => {
   const navigate = useNavigate();
@@ -267,6 +268,27 @@ const EditCampaign = () => {
   const [bankIfsc, setBankIfsc] = useState(
     edit_campaign_item?.bank_ifsc || safeJsonParse("bankIfsc", "")
   );
+
+  useEffect(() => {
+    const resolvedUserId = edit_campaign_item?.user_id || user?.id;
+    if (!resolvedUserId && !user) return;
+    let cancelled = false;
+    fetchSavedBankDetails(resolvedUserId, user).then((saved) => {
+      if (cancelled) return;
+      if (saved.bankName) setBankName((prev) => prev || saved.bankName);
+      if (saved.bankAddress) setBankAddress((prev) => prev || saved.bankAddress);
+      if (saved.accountHolderName) {
+        setAccountHolderName((prev) => prev || saved.accountHolderName);
+      }
+      if (saved.accountNumber) {
+        setAccountNumber((prev) => prev || saved.accountNumber);
+      }
+      if (saved.bankIfsc) setBankIfsc((prev) => prev || saved.bankIfsc);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [edit_campaign_item?.user_id, user]);
   const [payoutConsent, setPayoutConsent] = useState(false);
   const [payoutConsentError, setPayoutConsentError] = useState("");
   const payoutConsentRef = useRef(null);
